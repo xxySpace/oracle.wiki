@@ -1,0 +1,14 @@
+在代码中我们通常要在配置文件中对某些重要信息进行加密。这里讲的是利用base64加密和解密。获取明文和密文的方法如下
+
+加密和解密数据：
+    1.通过访问网址，在网站中进行加解密
+     http://tool.chinaz.com/Tools/Base64.aspx
+
+    2.在oracle中执行语句进行加解密
+    --加密
+    select utl_raw.cast_to_varchar2(utl_encode.base64_encode(utl_raw.cast_to_raw('test'))) from dual;
+    --解密
+    select utl_raw.cast_to_varchar2(utl_encode.base64_decode(utl_raw.cast_to_raw('dGVzdA=='))) from dual;
+
+在代码中我们需要引入可进行加解密的Base64类。调用方法 Base64.decode("test");
+java实现base64加解密可参考网址：http://blog.csdn.net/Dove_Knowledge/article/details/71053385
