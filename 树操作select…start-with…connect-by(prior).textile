@@ -1,0 +1,23 @@
+有时候在数据列表展示中我们需要做特殊处理，例如树形菜单，例如评论列表(需显示子评论和回复)，如果是在数据查询的时候就将数据进行调整，我们在前台接收就比较容易处理。在Oracle中select…start with…connect by(prior)便实现了此功能。下面对这个语句进行分析。
+1.查找一个节点的所有直属子节点（所有后代）。
+select * from tb_menu m start with m.id=1 connect by m.parent=prior m.id;
+查询数据如下:
+id     title        parent
+1      父菜单1    
+11     一级菜单11     1
+111    二级菜单111    11
+1111   三级菜单1111   111
+22     一级菜单22     1
+222    二级菜单222    22
+2222   三级菜单2222   222
+
+2.查找一个节点的所有直属父节点（祖宗）。
+select * from tb_menu m start with m.id=1111 connect by prior m.parent=m.id;
+查询数据如下
+id     title        parent
+1111   三级菜单1111   111
+111    二级菜单111    11
+11     一级菜单11     1
+1      父菜单1    
+
+更加详细的分析可参考博文：http://www.cnblogs.com/linjiqin/archive/2013/06/24/3152674.html
