@@ -1,0 +1,37 @@
+在代码编写的过程中，我们可能要针对后台数据查询出的数据中某个属性的值而对这笔数据进行处理。
+例如，简单的数据翻译和数值转换。
+先模拟一个student 表。
+sid   sname   sex  age  birthday 
+1     赵**     0    18  1999/12/12 14:07:23
+2     钱**     1    20  1997/12/12 14:07:23
+3     孙**     0    17  2000/12/12 14:07:23
+4     李**     1    18  1999/12/12 14:07:23
+5     周**     0    16  2001/12/12 14:07:23
+6     赵**     1    22  1995/12/12 14:07:23
+1. 我们先来说第一种简单的数据翻译和数值转换。
+   这种情况，通常运用decode对所查询的字段判断并转换值。假设翻译查询数据中的性别。
+   select t.sid,t.sname,decode(t.sex,'0','女','男'),t.age,t.birthday from student t;
+   用法：decode(字段,值1,转译1,值2,转译2,其他转译)
+2. 另一种情况稍微复杂点。利用case when 进行条件判断。
+   下面先举例说明case when 的用法：
+   select (case when 1=1  then 1  else 2 end) from dual;
+   select
+   (case when (6-4)=1  then 1  
+         when (6-5)=2  then 2  
+         else 2
+   end) 
+   from dual;
+   结合上表进行查询操作。
+   a.根据类别统计。假设查找student表中男女人数:
+   select sum(case t.sex when '1' then 1 else 0 end), sum(case t.sex when '0' then 1 else 0 end) from student t;
+   b.合并数据类型不同的两列(数字型跟字符串型)。假设要将性别和年龄进行合并，当sex为0，即为女生时，不显示前面的0。
+   eg:第一笔数据为18，第二笔数据为120：
+   select t.sex||(case t.age when 0 then '' else ''||t.age end)
+   from student t;
+   注：''||t.zfb这个的意思就是把number型的字段转换成varchar型。
+   c.case when里的like功能。
+   在where条件中我们通常会用到like进行模糊查询，而case when 中也存在instr()具备模糊查询功能。
+   假设给姓名含赵字的学生标记为1，姓名含钱字的学生标记为2，其他的标记为3：
+   select (case when instr(t.sname,'赵') > 0 then 1
+   when instr(t.sname,'钱') > 0 then 2
+   else 3 end ) from student t;
