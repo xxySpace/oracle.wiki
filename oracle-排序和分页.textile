@@ -1,0 +1,31 @@
+假设目前有一张表student的结构和数据如下，现在我们来进行排序处理。
+sid   sname   sex  age  birthday 
+1     赵**     0    18  1999/12/12 14:07:23
+2     钱**     1    20  1997/12/12 14:07:23
+3     孙**     0    17  2000/12/12 14:07:23
+4     李**     1    18  1999/12/12 14:07:23
+5     周**     0    16  2001/12/12 14:07:23
+6     吴**     1    22  1995/12/12 14:07:23
+1.先来说说基础的排序；
+  假设按照出生日期降序排序。
+  select t.* from student t order by t.birthday desc;
+2.然后是基础的分页；
+  假设按照查询的数据运用分页函数查询前三条。
+  select t.* from student t where rownum between 1 and 3;
+3.再来说说排序和分页组合。
+  假设按照出生日期进行降序排序并运用分页函数查询前三条：
+  A.
+  select * from (select t.* from student t order by t.birthday desc) where rownum between 1 and 3;
+  B.
+  select s.* 
+  from (select row_number() over(order by t.createtime desc) rn,t.* from student t) s 
+  where s.rn between 1 and 3;
+4.最后来说说复杂一点的数据分段排序，然后综合分页查询：
+  假设上表中的数据，按照男生的出生日期升序排序，女生出生日期降序排序，每页显示6条数据。
+  oracle编写思路：用union all进行数据连接
+  select s.* from 
+  (select t.* from student t where t.sex = '1' order by t.birthday 
+  union all
+  select t.* from student t where t.sex = '0' order by t.birthday desc)s
+  where rownum between 1 and 6;
+  
