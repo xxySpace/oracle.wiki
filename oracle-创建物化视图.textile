@@ -49,3 +49,5 @@ alter materialized view mv_name refresh force on demand start with sysdate next 
 <code>
 drop materialized view mv_name; 
 </code>
+五、拓展(思考)
+物化视图结合跨数据库访问(dblink)常用于开发中。
