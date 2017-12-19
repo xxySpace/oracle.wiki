@@ -1,0 +1,22 @@
+在对数据库表的操作过程中，可能由于表结构或者是表约束的设计不规范，又或者是数据批量导入等因素而导致产生许多脏数据。这可能会导致我们在数据查询的过程中报错 单行返回多条数据，所以，我们可能需要对数据进行清理，对重复数据仅保留一条。
+
+第一种方法：
+--运用COUNT,组合not in保留一个 --
+    首先，查看是否有重复数据：
+    SELECT id,COUNT(*) FROM 表名 GROUP BY id HAVING COUNT(*) > 1;
+    然后进行删除：
+    DELETE FROM 表名 WHERE 
+    id IN (SELECT id,COUNT(*) FROM 表名 GROUP BY id HAVING COUNT(*) > 1);
+第二种方法：
+--运用rowid,组合not in保留一个 --
+delete from table1 t1 where t1.rowid not in (select max(rowid) from table1 t2 where t1.value1 = t2.value1 and t1.value2 = t2.value2 and t1.value2 = t2.value3 );
+第三种方法：
+--运用distinct 的去重复查询--
+创建一个与table1一样的临时表. 首先把唯一数据查入临时表.
+insert into temp_table1 select distinct * from table1(适用于全部字段都需要比对)
+或者
+insert into temp_table1 select value1, value2 from table1 group by value1, value2(适用部分字段比对);
+然后删除主表所有数据,注意要使用delete,不要使用truncate,否则不能闪回: delete from table1;
+接下来把临时表的数据插入到主表:
+insert into table1 select * from temp_table1;
+commit;
