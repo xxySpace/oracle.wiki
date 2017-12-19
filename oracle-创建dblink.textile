@@ -1,3 +1,4 @@
+在数据查询的过程中，我们可能需要数据库之间可以相互访问，这样也就能降低数据库的性能消耗。而dblink便可实现数据库之间的互通，以达到各数据库之间可相互访问的要求。以下是dblink创建与访问的相关信息.
 1、如果需要创建全局 DBLink，则需要先确定用户有创建 dblink 的权限：
 <code>
 select * from user_sys_privs where privilege like upper('%DATABASE LINK%');  
@@ -7,7 +8,34 @@ select * from user_sys_privs where privilege like upper('%DATABASE LINK%');
 grant create public database link to dbusername;  
 </code>
 2、使用该用户登录 PL/SQL，使用命令：
--- 第一种方法：要求数据库服务器 A 上 tnsnames.ora 中有 数据库 B 的映射。
+第一种方法：要求数据库服务器 A 上 tnsnames.ora 中有 数据库 B 的映射。也就是访问已配置的本地服务。则可直接运用配置的实例名，创建代码如下:
 <code>
 create database link 数据库链接名 connect to 用户名 identified by 密码 using '本地配置的数据的实例名'; 
 </code>
+第二种方法：直接配置。(此方法可根据数据配置而实现跨库查询)  在创建语句中直接设定数据库的配置：
+如果创建全局 dblink，必须使用 systm 或 sys 用户，在 database 前加 public。
+<code>
+create /* public */ database link dblink1  
+　　connect to dbusername identified by dbpassword  
+　　using '(DESCRIPTION =(ADDRESS_LIST =(ADDRESS =(PROTOCOL = TCP)(HOST = 192.168.0.1)(PORT = 1521)))(CONNECT_DATA =(SERVICE_NAME = orcl)))';   
+</code>
+数据库参数 global_name=true 时要求数据库链接名称跟远端数据库名称一样。数据库全局名称可以用以下命令查出:
+<code>  
+select * from global_name;  
+</code>
+3、查询数据：
+-- 查询、删除和插入数据和操作本地的数据库，在表名后加上“@dblink服务器”，以指定要访问的dblink所对应的数据库。  
+<code>
+select xxx FROM 表名@数据库链接名;  
+</code>
+4、删除 DBLink
+<code>
+drop /* public */ database link dblink1;  
+</code>
+5、创建和删除视图
+<code>
+create or replace view 视图名 as (select 字段 from 用户.表名@dblink1);  
+drop view 视图名;  
+</code>
+注意：
+尽量避免使用大量dblink查询，因为每使用dblink都会与该dblink对应的程数据库建立一个连接，而此连接不会主动释放，所以若大量使用可能会造成web项目的连接数不够而导致系统无法正常运行。
