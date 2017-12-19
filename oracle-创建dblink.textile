@@ -1,0 +1,13 @@
+1、如果需要创建全局 DBLink，则需要先确定用户有创建 dblink 的权限：
+<code>
+select * from user_sys_privs where privilege like upper('%DATABASE LINK%');  
+</code>
+如果没有，则需要使用 sysdba 角色给用户赋权：
+<code>
+grant create public database link to dbusername;  
+</code>
+2、使用该用户登录 PL/SQL，使用命令：
+-- 第一种方法：要求数据库服务器 A 上 tnsnames.ora 中有 数据库 B 的映射。
+<code>
+create database link 数据库链接名 connect to 用户名 identified by 密码 using '本地配置的数据的实例名'; 
+</code>
