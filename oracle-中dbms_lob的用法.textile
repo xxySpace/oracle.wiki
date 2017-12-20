@@ -21,6 +21,7 @@ instr是一个非常好用的字符串处理函数，几乎所有的字符串分
 　　SELECT instr('example','e') FROM dual; -- 返回 1 
 　　SELECT instr('example','xa') FROM dual; -- 返回 2 
 　　SELECT instr('example','a',1,2) FROM dual; -- 返回 0
+
 b、substr函数用于从大对象中抽取指定数码的字节。当我们只需要大对象的一部分时，通常使用这个函数。
 综合instr和substr，我们能截取对象的某一部分。
 比如截取一个字段值得第一个下划线“_”前一段：
