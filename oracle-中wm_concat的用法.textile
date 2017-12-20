@@ -1,0 +1,33 @@
+在数据库查询我们中我们可能需要将查询到某个字段的所有值，或者是指定的几个值进行拼接在一起，也就是我们所说的列转行功能。
+oracle中提供了wm_concat函数来实现列转行。当然这个函数的功能还有很多，下面就举例对其说明:
+假设存在一个表test,数据如下
+id(number)      name(varchar2(20))
+  1               a
+  1               b
+  1               c
+  2               d
+  2               e
+就表test中数据对函数wm_concat的用途进行说明：
+用途：行转列
+<code>
+select wm_concat(name) from test;
+</code>
+输出结果：a,b,c,d,e
+拓展一：替换输出结果里的逗号成"|"
+<code>
+select replace(wm_concat(name),',','|') from test;
+</code>
+输出结果：a|b|c|d|e
+拓展二：按ID分组合并name
+<code>
+select id,wm_concat(name) name from test group by id;
+</code>
+输出结果：
+1  a,b,c
+2  d,e
+拓展三：查询表字段，用于填充insert into table()括号中，或者是select后面的字段
+<code>
+select wm_concat(t.column_name) from cols t where t.table_name='TEST';
+</code>
+输出结果： id,name
+
