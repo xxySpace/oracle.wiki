@@ -25,7 +25,7 @@ instr是一个非常好用的字符串处理函数，几乎所有的字符串分
 b、substr函数用于从大对象中抽取指定数码的字节。当我们只需要大对象的一部分时，通常使用这个函数。
 综合instr和substr，我们能截取对象的某一部分。
 比如截取一个字段值得第一个下划线“_”前一段：
-Substr(example_test,1,Instr(example_test,'-',1,1)-1)
+Substr(example_test,1,Instr(example_test,'_',1,1)-1)
 
 当然，前面说到dbms_lob在存储过程中的用法广泛，这点可参考以下链接的博客来了解dbms_lob包的详细用法：
 http://blog.csdn.net/shangxindegui3/article/details/4468099
