@@ -67,7 +67,7 @@ select * from test1 a full outer join test2 b on a.id = b.id;
 <code>
 select * from test1 a full join test2 b on a.id = b.id;
 </code>
-查询示例：
+查询示例：(其中null为无内容，写成null只是为了方便理解)
 id name    id name
 1 aw       1 dw
 1 an       1 dw
