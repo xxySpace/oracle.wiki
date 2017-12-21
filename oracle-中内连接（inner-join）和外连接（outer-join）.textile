@@ -1,0 +1,78 @@
+Oracle以及很多数据库中的连接都分为内连接（inner join）、外连接（outer join）。
+1、内连接（inner join）
+inner join是常用的查询方式，例如：
+<code>
+select * from test1 inner join test2 on test1.id = test2.id;
+</code>
+在效果上等同
+<code>
+select * from test1,test2 where test1.id = test2.id;
+</code>
+内连接查询只能查询出匹配(即符合条件test1.id = test2.id)的记录，未匹配(不符合)的记录无法查询出。
+2、外连接（outer join）
+outer join分为左外连接（left outer join/left join）和右外连接（right outer join/ right join）和全外连接（full outer join/ full join）。
+在左外连接和右外连接时都会以一张表为基表，该表的内容会全部显示，然后加上两张表匹配的内容。 如果基表的数据在另一张表没有记录。 那么在相关联的结果集行中列显示为空值（NULL）。
+对于外连接， 也可以使用“(+) ”来表示。 关于使用（+）的一些注意事项：
+       (1).（+）操作符只能出现在where子句中，并且不能与outer join语法同时使用。
+       (2). 当使用（+）操作符执行外连接时，如果在where子句中包含有多个条件，则必须在所有条件中都包含（+）操作符
+       (3).（+）操作符只适用于列，而不能用在表达式上。
+       (4).（+）操作符不能与or和in操作符一起使用。
+       (5).（+）操作符只能用于实现左外连接和右外连接，而不能用于实现完全外连接。
+a、左外连接(left outer join/left join)的特点：
+左外连接(left outer join/left join)是以左表的记录为基础的,下列语句test1 可以看成左表,test2 可以看成右表,它的结果集是test1 表中的数据，在加上test1 表和test2表匹配的数据。
+<code>
+select * from test1 a left outer join test2 b on a.id = b.id;
+</code>
+或者：
+<code>
+select * from test1 a left join test2 b on a.id = b.id;
+</code>
+或者写成：
+<code>
+select * from test1,test2 where test1.id = test2.id(+);
+</code>
+查询示例：(其中null为无内容，写成null只是为了方便理解)
+id name    id name
+1 aw       1 dw
+1 an       1 dw
+2 xj       2 qy
+3 fk       null --test2表为空，未匹配相关id
+4 hj       null --test2表为空，未匹配相关id
+b、右外连接（right outer join/ right join）的特点：
+和左外连接的结果刚好相反,是以右表(test2)为基础的, 显示test2表的所以记录，在加上test1和test2匹配的结果。 test1表不足的地方用NULL填充.
+<code>
+select * from test1 a right outer join test2 b on a.id = b.id;
+</code>
+或者：
+<code>
+select * from test1 a right join test2 b on a.id = b.id;
+</code>
+或者写成：
+<code>
+select * from test1,test2 where test1.id(+) = test2.id;
+</code>
+查询示例：(其中null为无内容，写成null只是为了方便理解)
+id name    id name
+1 aw       1 dw
+1 an       1 dw
+2 xj       2 qy
+null       5 zl --test1表为空，未匹配相关id
+null       6 zm --test1表为空，未匹配相关id
+c、全外连接（full outer join/ full join）的特点：
+左表和右表都不做限制，所有的记录都显示，两表不足的地方用null 填充。 全外连接不支持（+）这种写法。
+<code>
+select * from test1 a full outer join test2 b on a.id = b.id;
+</code>
+或者：
+<code>
+select * from test1 a full join test2 b on a.id = b.id;
+</code>
+查询示例：
+id name    id name
+1 aw       1 dw
+1 an       1 dw
+2 xj       2 qy
+3 fk       null --test2表为空，未匹配相关id
+4 hj       null --test2表为空，未匹配相关id
+null       5 zl --test1表为空，未匹配相关id
+null       6 zm --test1表为空，未匹配相关id
