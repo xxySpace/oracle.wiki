@@ -1,0 +1,29 @@
+在oracle查询过程中我们通常会用到子查询。
+
+子查询=简单查询+限定查询+多表查询+统计查询的综合体
+
+所谓的子查询指的是在一个查询之中嵌套了其他的若干查询。
+
+如果出现的子查询返回的是多行单列数据的话，这个时候就需要使用三种判断符判断了：IN、ANY、ALL；
+
+说明及应用实例：
+
+1、IN操作符：用于指定一个子查询的判断范围。
+<pre><code>select * from emp where sal in(select sal from emp where job='MANAGER'); </code></pre>
+
+2、ANY操作符：与每一个内容相匹配，有三种匹配形式
+     * 2.1、=any：功能与IN操作符是完全一样的。
+<pre><code>select * from emp where sal=any(select sal from emp where job='MANAGER'); </code></pre>
+
+     * 2.2、>any：比子查询中返回记录最小的还要大的数据。
+<pre><code>select * from emp where sal>any(select sal from emp where job='MANAGER'); </code></pre>
+
+     * 2.3、<any：比子查询中返回记录最大的还要小的数据。
+<pre><code>select * from emp where sal<any(select sal from emp where job='MANAGER'); </code></pre>
+
+3、ALL操作符：与每一个内容相匹配，有两种匹配形式：
+     * 3.1、>ALL：比子查询中返回的最大的记录还要大。
+<pre><code>select * from emp where sal> all(select sal from emp where job='MANAGER'); </code></pre>
+
+     * 3.2、<ALL：比子查询中返回的最小的记录还要小。 
+<pre><code>select * from emp where sal< all(select sal from emp where job='MANAGER'); </code></pre>
