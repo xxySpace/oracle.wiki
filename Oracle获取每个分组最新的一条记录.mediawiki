@@ -1,0 +1,21 @@
+假设存在表Student,其字段包含id,name,sex,age。表数据如下：
+ id	  name	 sex	  age
+ 1	 a	 0	 20
+ 2	 a	 0	 22
+ 3	 b	 1	 18
+ 4	 c	 0	 23
+ 5	 c	 1	 21
+ 6	 c	 0	 19
+可以看到目前一共存在a,b,c这三个名字。 如果目前我们要求：查询出每个姓名中年纪最大的同学。 即查询结果：
+
+ id	  name	 sex	 age
+ 2	 a	 0	 22
+ 3	 b	 1	 18
+ 4	 c	 0	 23
+方法一（通用方法）：
+
+SELECT * FROM Student t WHERE NOT EXISTS(SELECT 1 FROM Student WHERE name = t.name and age > t.age) ;
+
+方法二（Oracle中的row_number,先分组再排序再取第一条，所以这里取得的结果可能跟上一个方法有差异，具体怎么用看要求）：
+
+SELECT id,name,sex,age FROM (SELECT id,name,sex,age, ROW_NUMBER() OVER(PARTITION BY NAME ORDER BY AGE DESC) RK from Student) t WHERE rk = 1
